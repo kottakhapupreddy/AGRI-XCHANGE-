@@ -44,10 +44,25 @@ label{display:block;font-weight:bold;margin-top:14px;margin-bottom:5px}input,tex
 <section class="container" id="farmer"><h2 class="section-title">👨‍🌾 Farmer Section</h2>
 <div class="form-box"><h3>Report a Crop Problem</h3>
 <label for="farmerLanguage">Preferred Language</label><select id="farmerLanguage"><option>English</option><option>Telugu</option><option>Hindi</option><option>Tamil</option><option>Kannada</option><option>Malayalam</option><option>Marathi</option><option>Bengali</option></select>
-<div class="language-box"><strong>🌐 Language Support</strong><p>Your original message is preserved. A translation may be shown to other users in their selected language.</p></div>
-<label for="farmerName">Farmer Name</label><input id="farmerName" placeholder="Enter your name">
-<label for="crop">Crop</label><input id="crop" placeholder="Example: Rice, Cotton, Maize">
-<label for="problemText">Problem Description</label><textarea id="problemText" placeholder="Describe your crop problem"></textarea>
+<div class="language-box"><strong>🌐 Language Support</strong><p>Your original message is preserved. A translation may be shown to other users in their selected language.</p><p class="small">You can submit using text, a photo, a voice recording or a video. At least one is required.</p></div>
+<label for="farmerName">Farmer Name</label><input id="farmerName" placeholder="Enter your name" autocomplete="name">
+<label for="problemCategory">What kind of help do you need?</label>
+<select id="problemCategory">
+<option value="">Choose a category</option>
+<option value="Irrigation and Water">💧 Irrigation and Water</option>
+<option value="Crop Disease">🍃 Crop Disease</option>
+<option value="Pests and Insects">🐛 Pests and Insects</option>
+<option value="Fertilizer and Nutrients">🌱 Fertilizer and Nutrients</option>
+<option value="Soil Health">🟤 Soil Health</option>
+<option value="Farm Machinery">🚜 Farm Machinery</option>
+<option value="Labour and Farm Costs">👩‍🌾 Labour and Farm Costs</option>
+<option value="Harvesting">🌾 Harvesting</option>
+<option value="Storage">📦 Storage</option>
+<option value="Transport and Marketing">🚚 Transport and Marketing</option>
+<option value="Other">❓ Other</option>
+</select>
+<label for="crop">Crop (if applicable)</label><input id="crop" placeholder="Example: Rice, Cotton, Maize">
+<label for="problemText">Problem Description (optional if you add a photo, voice or video)</label><textarea id="problemText" placeholder="Describe your problem in your own words"></textarea>
 <label for="voiceFile">🎙️ Voice Description</label><input type="file" id="voiceFile" accept="audio/*">
 <label for="photoFile">📷 Problem Photo</label><input type="file" id="photoFile" accept="image/*">
 <label for="videoFile">🎥 Problem Video (optional, max 25 MB)</label><input type="file" id="videoFile" accept="video/*">
@@ -80,7 +95,7 @@ label{display:block;font-weight:bold;margin-top:14px;margin-bottom:5px}input,tex
 <section class="container" id="settings"><h2 class="section-title">⚙️ Settings</h2><div class="form-box"><h3>🔔 Notification Settings</h3><label class="inline-check"><input type="checkbox" id="notificationSetting" checked><span>Receive website notifications</span></label><h3 style="margin-top:22px">🌐 Language</h3><label for="settingsLanguage">Preferred Language</label><select id="settingsLanguage"><option>English</option><option>Telugu</option><option>Hindi</option><option>Tamil</option><option>Kannada</option><option>Malayalam</option><option>Marathi</option><option>Bengali</option></select><button class="btn" onclick="saveSettings()">Save Settings</button><div id="settingsMessage"></div></div></section>
 
 <section class="container" id="how"><h2 class="section-title">How AGRI-XCHANGE Works</h2><div class="card-grid"><div class="card"><h3>1️⃣ Farmer Reports</h3><p>Farmer submits crop details, text and optional media.</p></div><div class="card"><h3>2️⃣ Privacy Choice</h3><p>Farmer chooses whether to share the problem.</p></div><div class="card"><h3>3️⃣ Students Help</h3><p>Students can view shared problems and suggest solutions.</p></div><div class="card"><h3>4️⃣ Language Translation</h3><p>The original text remains available; translation is best-effort.</p></div><div class="card"><h3>5️⃣ Professor Review</h3><p>The professor reviews submitted student solutions.</p></div><div class="card"><h3>6️⃣ Verification</h3><p>The professor marks a solution Verified or Rejected.</p></div></div></section>
-<footer><h3>🌱 AGRI-XCHANGE</h3><p>Connecting Farmers, Students and Agricultural Knowledge.</p><p class="small">Prototype notice: agricultural suggestions should be independently checked before use.</p></footer>
+<footer><h3>🌱 AGRI-XCHANGE</h3><p>Connecting Farmers, Students and Agricultural Knowledge.</p><p class="small">Prototype notice: agricultural suggestions should be independently checked before use. Expert verification and account qualification checks are not yet automated.</p></footer>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
@@ -242,8 +257,9 @@ window.submitProblem=async()=>{
  $("farmerSubmitError").innerHTML="";$("successMessage").classList.add("hidden");
  try{
   await ensureAnonymous();
-  const farmer=$("farmerName").value.trim(),crop=$("crop").value.trim(),problem=$("problemText").value.trim(),phone=$("phoneNumber").value.trim(),lang=$("farmerLanguage").value,consent=document.querySelector('input[name="sharingConsent"]:checked'),photo=$("photoFile").files[0],voice=$("voiceFile").files[0],video=$("videoFile").files[0];
-  if(!farmer||!crop||!problem||!phone){alert("Please fill all required farmer details.");return}
+  const farmer=$("farmerName").value.trim(),category=$("problemCategory").value,crop=$("crop").value.trim(),problem=$("problemText").value.trim(),phone=$("phoneNumber").value.trim(),lang=$("farmerLanguage").value,consent=document.querySelector('input[name="sharingConsent"]:checked'),photo=$("photoFile").files[0],voice=$("voiceFile").files[0],video=$("videoFile").files[0];
+  if(!farmer||!category||!phone){alert("Please enter your name, choose a help category and enter your phone number.");return}
+  if(!problem&&!photo&&!voice&&!video){alert("Please add at least one: written description, photo, voice recording or video.");return}
   if(!consent){alert("Please choose Allow Sharing or Decline Sharing.");return}
   if(photo&&photo.size>8*1024*1024){alert("Photo is too large. Please choose a file under 8 MB.");return}
   if(voice&&voice.size>12*1024*1024){alert("Audio is too large. Please choose a file under 12 MB.");return}
@@ -252,15 +268,15 @@ window.submitProblem=async()=>{
   if(photo)photoUrl=await uploadToCloudinary(photo,"image");
   if(voice)voiceUrl=await uploadToCloudinary(voice,"video");
   if(video)videoUrl=await uploadToCloudinary(video,"video");
-  await setDoc(doc(db,"cropReports",problemId),{problemId,farmerUid:auth.currentUser.uid,farmerName:farmer,crop,problemDescription:problem,phoneNumber:phone,farmerLanguage:lang,sharingConsent:consent.value,photoUrl,voiceUrl,videoUrl,hasProblemPhoto:!!photo,hasVoiceDescription:!!voice,hasProblemVideo:!!video,status:"Pending",createdAt:serverTimestamp()});
+  await setDoc(doc(db,"cropReports",problemId),{problemId,farmerUid:auth.currentUser.uid,farmerName:farmer,category,crop,problemDescription:problem,phoneNumber:phone,farmerLanguage:lang,sharingConsent:consent.value,photoUrl,voiceUrl,videoUrl,hasProblemPhoto:!!photo,hasVoiceDescription:!!voice,hasProblemVideo:!!video,status:"Pending",createdAt:serverTimestamp()});
   let noticeSummary="";
   if(consent.value==="yes"){
-   await setDoc(doc(db,"sharedProblems",problemId),{problemId,farmerUid:auth.currentUser.uid,crop,problemDescription:problem,farmerLanguage:lang,sharingConsent:"yes",photoUrl,voiceUrl,videoUrl,hasProblemPhoto:!!photo,hasVoiceDescription:!!voice,hasProblemVideo:!!video,status:"Pending",createdAt:serverTimestamp()});
+   await setDoc(doc(db,"sharedProblems",problemId),{problemId,farmerUid:auth.currentUser.uid,category,crop,problemDescription:problem,farmerLanguage:lang,sharingConsent:"yes",photoUrl,voiceUrl,videoUrl,hasProblemPhoto:!!photo,hasVoiceDescription:!!voice,hasProblemVideo:!!video,status:"Pending",createdAt:serverTimestamp()});
    try{const result=await notifyStudents({title:"🌾 New Farmer Problem",message:"A new crop problem has been shared and is available for student solutions.",type:"new_problem",relatedProblemId:problemId});noticeSummary=result.registered===0?" No student profiles are registered yet; students should save Profile → Student on their own devices.":result.sent===0?" Student notification could not be delivered; check notification create rules.":` Notified ${result.sent} registered student account(s).`}catch(e){console.error(e);noticeSummary=" Problem shared, but student notification could not be sent."}
   }
   $("newProblemId").textContent=problemId;$("successMessage").classList.remove("hidden");
   alert("Problem submitted successfully.\nProblem ID: "+problemId+noticeSummary);
-  ["farmerName","crop","problemText","phoneNumber","photoFile","voiceFile","videoFile"].forEach(id=>$(id).value="");
+  ["farmerName","problemCategory","crop","problemText","phoneNumber","photoFile","voiceFile","videoFile"].forEach(id=>$(id).value="");
   document.querySelectorAll('input[name="sharingConsent"]').forEach(x=>x.checked=false);
  }catch(e){console.error(e);showError("farmerSubmitError","Submission failed: "+e.message)}
 };
@@ -271,15 +287,15 @@ window.loadFarmerProblems=async()=>{
   const snap=await getDocs(query(collection(db,"cropReports"),where("farmerUid","==",auth.currentUser.uid),where("phoneNumber","==",phone)));
   if(snap.empty){out.innerHTML="<p>No problems found for this account and phone number. Use the same browser/device used to submit.</p>";return}
   out.innerHTML="";
-  snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="problem-card";el.innerHTML=`<div class="problem-id">Problem ID: ${escapeHtml(x.problemId)}</div><p><strong>Crop:</strong> ${escapeHtml(x.crop)}</p><p><strong>Problem:</strong> ${escapeHtml(x.problemDescription)}</p><p><strong>Sharing:</strong> ${x.sharingConsent==="yes"?"Allowed":"Private"}</p><p><strong>Status:</strong> ${escapeHtml(x.status||"Pending")}</p>${x.photoUrl?`<img class="media-preview" src="${escapeHtml(x.photoUrl)}" alt="Problem photo">`:""}${x.voiceUrl?`<audio controls src="${escapeHtml(x.voiceUrl)}"></audio>`:""}${x.videoUrl?`<p><strong>🎥 Problem Video</strong></p><video class="media-preview" controls playsinline src="${escapeHtml(x.videoUrl)}"></video>`:""}`;out.appendChild(el)});
+  snap.forEach(d=>{const x=d.data(),el=document.createElement("div");el.className="problem-card";el.innerHTML=`<div class="problem-id">Problem ID: ${escapeHtml(x.problemId)}</div><p><strong>Category:</strong> ${escapeHtml(x.category||"Not specified")}</p><p><strong>Crop:</strong> ${escapeHtml(x.crop||"Not specified")}</p><p><strong>Problem:</strong> ${escapeHtml(x.problemDescription)}</p><p><strong>Sharing:</strong> ${x.sharingConsent==="yes"?"Allowed":"Private"}</p><p><strong>Status:</strong> ${escapeHtml(x.status||"Pending")}</p>${x.photoUrl?`<img class="media-preview" src="${escapeHtml(x.photoUrl)}" alt="Problem photo">`:""}${x.voiceUrl?`<audio controls src="${escapeHtml(x.voiceUrl)}"></audio>`:""}${x.videoUrl?`<p><strong>🎥 Problem Video</strong></p><video class="media-preview" controls playsinline src="${escapeHtml(x.videoUrl)}"></video>`:""}`;out.appendChild(el)});
  }catch(e){console.error(e);showError("farmerProblems","Unable to load problems: "+e.message)}
 };
 window.loadProblemsForStudents=async()=>{
  try{
   await ensureAnonymous();const out=$("studentProblems"),lang=$("studentLanguage").value;out.innerHTML="<p>Loading shared problems…</p>";
   const snap=await getDocs(collection(db,"sharedProblems"));if(snap.empty){out.innerHTML="<p>No shared farmer problems available.</p>";return}out.innerHTML="";
-  for(const d of snap.docs){const x=d.data(),translated=await translateText(x.problemDescription,x.farmerLanguage,lang),el=document.createElement("div");el.className="problem-card";
-   el.innerHTML=`<div class="problem-id">Problem ID: ${escapeHtml(x.problemId||d.id)}</div><p><strong>Crop:</strong> ${escapeHtml(x.crop)}</p><div class="original"><strong>Original (${escapeHtml(x.farmerLanguage)}):</strong><br>${escapeHtml(x.problemDescription)}</div><div class="translated"><strong>Translation (${escapeHtml(lang)}):</strong><br>${escapeHtml(translated)}</div>${x.photoUrl?`<p><strong>📷 Problem Photo</strong></p><img class="media-preview" src="${escapeHtml(x.photoUrl)}" alt="Crop problem">`:""}${x.voiceUrl?`<p><strong>🎙️ Voice Description</strong></p><audio controls src="${escapeHtml(x.voiceUrl)}"></audio>`:""}${x.videoUrl?`<p><strong>🎥 Problem Video</strong></p><video class="media-preview" controls playsinline src="${escapeHtml(x.videoUrl)}"></video>`:""}<p><strong>Status:</strong> <span class="status">${escapeHtml(x.status||"Pending")}</span></p>`;
+  for(const d of snap.docs){const x=d.data(),translated=x.problemDescription?await translateText(x.problemDescription,x.farmerLanguage,lang):"No written description; see attached media.",el=document.createElement("div");el.className="problem-card";
+   el.innerHTML=`<div class="problem-id">Problem ID: ${escapeHtml(x.problemId||d.id)}</div><p><strong>Category:</strong> ${escapeHtml(x.category||"Not specified")}</p><p><strong>Crop:</strong> ${escapeHtml(x.crop||"Not specified")}</p><div class="original"><strong>Original (${escapeHtml(x.farmerLanguage)}):</strong><br>${escapeHtml(x.problemDescription)}</div><div class="translated"><strong>Translation (${escapeHtml(lang)}):</strong><br>${escapeHtml(translated)}</div>${x.photoUrl?`<p><strong>📷 Problem Photo</strong></p><img class="media-preview" src="${escapeHtml(x.photoUrl)}" alt="Crop problem">`:""}${x.voiceUrl?`<p><strong>🎙️ Voice Description</strong></p><audio controls src="${escapeHtml(x.voiceUrl)}"></audio>`:""}${x.videoUrl?`<p><strong>🎥 Problem Video</strong></p><video class="media-preview" controls playsinline src="${escapeHtml(x.videoUrl)}"></video>`:""}<p><strong>Status:</strong> <span class="status">${escapeHtml(x.status||"Pending")}</span></p>`;
    const btn=document.createElement("button");btn.className="btn";btn.textContent="Solve This Problem";btn.onclick=()=>{ $("problemId").value=x.problemId||d.id;goToSection("student");$("solutionText").focus()};el.appendChild(btn);out.appendChild(el);
   }
  }catch(e){console.error(e);showError("studentProblems","Unable to load shared problems: "+e.message)}
@@ -326,7 +342,7 @@ window.loadProfessorProblems=async()=>{
  if(!isProfessor()){alert("Please login as professor first.");return}
  try{
   const out=$("professorProblems"),lang=$("professorLanguage").value;out.innerHTML="<p>Loading…</p>";const snap=await getDocs(collection(db,"cropReports"));if(snap.empty){out.innerHTML="<p>No farmer problems found.</p>";return}out.innerHTML="";
-  for(const d of snap.docs){const x=d.data(),translated=await translateText(x.problemDescription,x.farmerLanguage,lang),el=document.createElement("div");el.className="problem-card";el.innerHTML=`<div class="problem-id">Problem ID: ${escapeHtml(x.problemId)}</div><p><strong>Farmer:</strong> ${escapeHtml(x.farmerName)}</p><p><strong>Phone:</strong> ${escapeHtml(x.phoneNumber)}</p><p><strong>Crop:</strong> ${escapeHtml(x.crop)}</p><div class="original"><strong>Original (${escapeHtml(x.farmerLanguage)}):</strong><br>${escapeHtml(x.problemDescription)}</div><div class="translated"><strong>Translation (${escapeHtml(lang)}):</strong><br>${escapeHtml(translated)}</div><p><strong>Sharing:</strong> ${x.sharingConsent==="yes"?"Allowed":"Declined"}</p><p><strong>Status:</strong> ${escapeHtml(x.status||"Pending")}</p>${x.photoUrl?`<img class="media-preview" src="${escapeHtml(x.photoUrl)}" alt="Crop problem">`:""}${x.voiceUrl?`<audio controls src="${escapeHtml(x.voiceUrl)}"></audio>`:""}${x.videoUrl?`<p><strong>🎥 Problem Video</strong></p><video class="media-preview" controls playsinline src="${escapeHtml(x.videoUrl)}"></video>`:""}`;out.appendChild(el)}
+  for(const d of snap.docs){const x=d.data(),translated=x.problemDescription?await translateText(x.problemDescription,x.farmerLanguage,lang):"No written description; see attached media.",el=document.createElement("div");el.className="problem-card";el.innerHTML=`<div class="problem-id">Problem ID: ${escapeHtml(x.problemId)}</div><p><strong>Farmer:</strong> ${escapeHtml(x.farmerName)}</p><p><strong>Phone:</strong> ${escapeHtml(x.phoneNumber)}</p><p><strong>Category:</strong> ${escapeHtml(x.category||"Not specified")}</p><p><strong>Crop:</strong> ${escapeHtml(x.crop||"Not specified")}</p><div class="original"><strong>Original (${escapeHtml(x.farmerLanguage)}):</strong><br>${escapeHtml(x.problemDescription||"No written description; see attached media.")}</div><div class="translated"><strong>Translation (${escapeHtml(lang)}):</strong><br>${escapeHtml(translated)}</div><p><strong>Sharing:</strong> ${x.sharingConsent==="yes"?"Allowed":"Declined"}</p><p><strong>Status:</strong> ${escapeHtml(x.status||"Pending")}</p>${x.photoUrl?`<img class="media-preview" src="${escapeHtml(x.photoUrl)}" alt="Crop problem">`:""}${x.voiceUrl?`<audio controls src="${escapeHtml(x.voiceUrl)}"></audio>`:""}${x.videoUrl?`<p><strong>🎥 Problem Video</strong></p><video class="media-preview" controls playsinline src="${escapeHtml(x.videoUrl)}"></video>`:""}`;out.appendChild(el)}
  }catch(e){console.error(e);showError("professorProblems","Unable to load problems: "+e.message)}
 };
 window.loadProfessorSolutions=async()=>{
