@@ -136,7 +136,10 @@ function translateUiNode(node){
   if(!trimmed)return;
   const translated=translateUiText(trimmed,currentUiLanguage);
   const leading=original.match(/^\\s*/)?.[0]||"",trailing=original.match(/\\s*$/)?.[0]||"";
-  node.nodeValue=leading+translated+trailing;
+  const nextValue=leading+translated+trailing;
+  // Avoid writing the same value: otherwise MutationObserver can observe
+  // its own translation and repeatedly trigger, freezing the page.
+  if(node.nodeValue!==nextValue)node.nodeValue=nextValue;
   return;
  }
  if(node.nodeType!==Node.ELEMENT_NODE)return;
@@ -150,7 +153,9 @@ function translateUiNode(node){
  if(node.tagName==="OPTION"){
   if(!originalAttributes.has(node))originalAttributes.set(node,{optionText:node.textContent});
   const original=originalAttributes.get(node).optionText;
-  node.textContent=translateUiText(original,currentUiLanguage);
+  const nextText=translateUiText(original,currentUiLanguage);
+  // Setting identical option text creates another childList mutation.
+  if(node.textContent!==nextText)node.textContent=nextText;
   return;
  }
  node.childNodes.forEach(translateUiNode);
